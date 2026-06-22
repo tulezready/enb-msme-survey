@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENB Economic & MSME Survey</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #F0F2F5;
+    color: #1a1a1a;
+    min-height: 100vh;
+  }
+
+  .header {
+    background: #1B4B8A;
+    color: white;
+    padding: 1rem 1.25rem 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .header-logo {
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .header h1 { font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .header p { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.2);
+    border-radius: 4px;
+    height: 5px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    background: #5BC4A0;
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    opacity: 0.85;
+    margin-bottom: 4px;
+  }
+
+  .section-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 10px 1.25rem;
+    background: white;
+    border-bottom: 1px solid #e0e0e0;
+    scrollbar-width: none;
+  }
+
+  .section-tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1.5px solid #d0d0d0;
+    background: white;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    color: #555;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .tab-btn.active {
+    background: #1B4B8A;
+    border-color: #1B4B8A;
+    color: white;
+  }
+
+  .tab-btn.done {
+    border-color: #5BC4A0;
+    color: #0F6E56;
+  }
+
+  .content {
+    padding: 1rem 1.25rem 100px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #1B4B8A;
+    margin-bottom: 4px;
+  }
+
+  .section-subtitle {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    border: 0.5px solid #e0e0e0;
+  }
+
+  .field {
+    margin-bottom: 1.1rem;
+  }
+
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 5px;
+  }
+
+  .required::after {
+    content: ' *';
+    color: #D85A30;
+  }
+
+  input[type="text"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #d8d8d8;
+    border-radius: 8px;
+    font-size: 15px;
+    color: #1a1a1a;
+    background: #FAFAFA;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: #1B4B8A;
+    background: white;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  .radio-group, .check-group {
+    display: grid;
+    gap: 8px;
+  }
+
+  .radio-option, .check-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid #d8d8d8;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #FAFAFA;
+    transition: all 0.15s;
+  }
+
+  .radio-option:has(input:checked),
+  .check-option:has(input:checked) {
+    border-color: #1B4B8A;
+    background: #EAF0F8;
+  }
+
+  .radio-option input, .check-option input {
+    width: auto;
+    margin: 0;
+    accent-color: #1B4B8A;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .radio-option span, .check-option span {
+    font-size: 14px;
+    color: #333;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    margin: 0 -1.25rem;
+    padding: 0 1.25rem;
+  }
+
+  .data-table {
+    width: 100%;
+    min-width: 500px;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .data-table th {
+    background: #1B4B8A;
+    color: white;
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .data-table th:first-child { border-radius: 6px 0 0 0; }
+  .data-table th:last-child { border-radius: 0 6px 0 0; }
+
+  .data-table td {
+    padding: 4px 6px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .data-table input {
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-size: 13px;
+    width: 100%;
+    min-width: 80px;
+    background: white;
+  }
+
+  .data-table input:focus {
+    border-color: #1B4B8A;
+    outline: none;
+  }
+
+  .add-row-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1.5px dashed #b0b0b0;
+    border-radius: 8px;
+    background: none;
+    color: #555;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 8px;
+    width: 100%;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .add-row-btn:hover { border-color: #1B4B8A; color: #1B4B8A; }
+
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .check-tile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1.5px solid #d8d8d8;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #FAFAFA;
+    transition: all 0.15s;
+    font-size: 13px;
+    color: #333;
+  }
+
+  .check-tile:has(input:checked) {
+    border-color: #1B4B8A;
+    background: #EAF0F8;
+    color: #1B4B8A;
+    font-weight: 500;
+  }
+
+  .check-tile input {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    accent-color: #1B4B8A;
+  }
+
+  .nav-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid #e0e0e0;
+    padding: 12px 1.25rem;
+    display: flex;
+    gap: 10px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .btn {
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex: 1;
+  }
+
+  .btn-outline {
+    background: white;
+    border: 1.5px solid #d0d0d0;
+    color: #555;
+  }
+
+  .btn-primary {
+    background: #1B4B8A;
+    color: white;
+  }
+
+  .btn-success {
+    background: #0F6E56;
+    color: white;
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .hint {
+    font-size: 12px;
+    color: #888;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #f0f0f0;
+    margin: 1rem 0;
+  }
+
+  .fieldset-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+    margin-bottom: 8px;
+    margin-top: 1rem;
+  }
+
+  .fieldset-label:first-child { margin-top: 0; }
+
+  .amount-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .amount-row span {
+    font-size: 14px;
+    color: #555;
+    white-space: nowrap;
+  }
+
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 2rem 1rem;
+  }
+
+  .success-icon {
+    width: 72px;
+    height: 72px;
+    background: #EAF3DE;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 36px;
+  }
+
+  .success-screen h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1B4B8A;
+    margin-bottom: 8px;
+  }
+
+  .success-screen p {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .data-preview {
+    background: white;
+    border-radius: 12px;
+    border: 0.5px solid #e0e0e0;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    margin-top: 1rem;
+    font-size: 13px;
+    color: #444;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #E6F1FB;
+    color: #185FA5;
+    margin-left: 6px;
+  }
+
+  @media (max-width: 400px) {
+    .checklist-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Setup / credentials screen */
+  #setup-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #F0F2F5;
+    z-index: 9999;
+    overflow-y: auto;
+    padding: 2rem 1.25rem 3rem;
+  }
+
+  .setup-logo {
+    width: 56px;
+    height: 56px;
+    background: #1B4B8A;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 20px;
+    margin: 0 auto 1.25rem;
+  }
+
+  .setup-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1B4B8A;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+
+  .setup-sub {
+    font-size: 13px;
+    color: #666;
+    text-align: center;
+    margin-bottom: 1.75rem;
+    line-height: 1.5;
+  }
+
+  .setup-card {
+    background: white;
+    border-radius: 14px;
+    padding: 1.25rem;
+    border: 0.5px solid #e0e0e0;
+    margin-bottom: 1rem;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .setup-card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1B4B8A;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 1rem;
+  }
+
+  .setup-hint {
+    font-size: 12px;
+    color: #888;
+    margin-top: 5px;
+    line-height: 1.5;
+  }
+
+  .setup-error {
+    background: #FAECE7;
+    border: 1px solid #F0997B;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #993C1D;
+    margin-top: 1rem;
+    display: none;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .setup-btn-wrap {
+    max-width: 480px;
+    margin: 1.25rem auto 0;
+  }
+
+  .saved-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #EAF3DE;
+    color: #3B6D11;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+
+  .reset-link {
+    font-size: 12px;
+    color: #888;
+    text-align: center;
+    margin-top: 10px;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+
+<!-- SETUP / CREDENTIALS SCREEN -->
+<div id="setup-screen">
+  <div class="setup-logo">ENB</div>
+  <div class="setup-title">Survey Setup</div>
+  <div class="setup-sub">Enter your Supabase credentials once.<br>They'll be saved on this device.</div>
+
+  <div class="setup-card">
+    <h3>Supabase Connection</h3>
+    <div class="field">
+      <label>Project URL <span class="saved-badge" id="url-saved-badge" style="display:none">&#10003; Saved</span></label>
+      <input type="text" id="setup-url" placeholder="https://xxxxxxxxxxxx.supabase.co" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div class="setup-hint">Found in your Supabase project under Settings &#8594; API &#8594; Project URL</div>
+    </div>
+    <div class="field" style="margin-top:1rem">
+      <label>Anon / Public Key <span class="saved-badge" id="key-saved-badge" style="display:none">&#10003; Saved</span></label>
+      <textarea id="setup-key" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." style="font-size:12px;font-family:monospace;resize:vertical" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="setup-hint">Found in Settings &#8594; API &#8594; Project API keys &#8594; <strong>anon public</strong></div>
+    </div>
+  </div>
+
+  <div class="setup-card">
+    <h3>Surveyor Name <span style="font-weight:400;color:#aaa;text-transform:none;font-size:12px">(optional)</span></h3>
+    <div class="field">
+      <input type="text" id="setup-surveyor" placeholder="Your name — shown on PDF exports">
+    </div>
+  </div>
+
+  <div class="setup-error" id="setup-error"></div>
+
+  <div class="setup-btn-wrap">
+    <button class="btn btn-primary" style="width:100%" onclick="saveSetup()">Save &amp; Continue</button>
+    <div class="reset-link" onclick="skipSetup()">Skip for now (no Supabase sync)</div>
+  </div>
+</div>
+
+<div id="app-shell" style="display:none">
+  <div class="header-top">
+    <div class="header-logo">ENB</div>
+    <div>
+      <h1>Economic & MSME Survey</h1>
+      <p>Division of Commerce &amp; Industry · East New Britain</p>
+    </div>
+  </div>
+  <div class="progress-label">
+    <span id="section-label">Section A: Location</span>
+    <span id="section-count">1 of 7</span>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width: 14%"></div>
+  </div>
+</div>
+
+<div class="section-tabs" id="tab-bar">
+  <button class="tab-btn active" onclick="goToSection(0)">A. Location</button>
+  <button class="tab-btn" onclick="goToSection(1)">B. Employment</button>
+  <button class="tab-btn" onclick="goToSection(2)">C. Business</button>
+  <button class="tab-btn" onclick="goToSection(3)">D. Development</button>
+  <button class="tab-btn" onclick="goToSection(4)">E. Output</button>
+  <button class="tab-btn" onclick="goToSection(5)">F. Cash Crops</button>
+  <button class="tab-btn" onclick="goToSection(6)">G. Informal</button>
+</div>
+
+<div class="content">
+
+  <!-- SECTION A: LOCATION -->
+  <div class="section active" id="sec-0">
+    <div class="section-title">A. Location</div>
+    <div class="section-subtitle">Basic location and contact information for this household.</div>
+
+    <div class="card">
+      <div class="field">
+        <label class="required">District</label>
+        <select id="district">
+          <option value="">Select district…</option>
+          <option>Kokopo</option>
+          <option>Rabaul</option>
+          <option>Gazelle</option>
+          <option>Pomio</option>
+          <option>Namatanai</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="required">LLG (Local Level Government)</label>
+        <input type="text" id="llg" placeholder="e.g. Kokopo Urban LLG">
+      </div>
+      <div class="field">
+        <label class="required">Village</label>
+        <input type="text" id="village" placeholder="Village name">
+      </div>
+      <div class="field">
+        <label>Ward</label>
+        <input type="text" id="ward" placeholder="Ward number or name">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label class="required">Household Number</label>
+        <input type="text" id="hh-number" placeholder="e.g. HH-001">
+      </div>
+      <div class="field">
+        <label class="required">Date Data Collected</label>
+        <input type="date" id="collect-date">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label class="required">Contact Person Name</label>
+        <input type="text" id="contact-name" placeholder="Full name">
+      </div>
+      <div class="field">
+        <label>Mobile Number</label>
+        <input type="tel" id="contact-mobile" placeholder="+675 7000 0000">
+      </div>
+      <div class="field">
+        <label>Postal Address</label>
+        <input type="text" id="postal" placeholder="PO Box or street address">
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION B: EMPLOYMENT & EDUCATION -->
+  <div class="section" id="sec-1">
+    <div class="section-title">B. Employment &amp; Education</div>
+    <div class="section-subtitle">Details about employed and unemployed family members.</div>
+
+    <div class="card">
+      <div class="field">
+        <label class="required">How many family members are formally employed?</label>
+        <input type="number" id="employed-count" min="0" placeholder="0" oninput="updateEmployedRows()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="fieldset-label">Table 1 — Employed Family Members</div>
+      <div class="table-scroll">
+        <table class="data-table" id="employed-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Qualification</th>
+              <th>Institution</th>
+              <th>Year Grad.</th>
+              <th>Employer &amp; Location</th>
+              <th>Gross Monthly (K)</th>
+            </tr>
+          </thead>
+          <tbody id="employed-body">
+            <tr>
+              <td><input type="text" placeholder="Name"></td>
+              <td><input type="text" placeholder="e.g. Diploma"></td>
+              <td><input type="text" placeholder="School/Uni"></td>
+              <td><input type="text" placeholder="Year"></td>
+              <td><input type="text" placeholder="Employer"></td>
+              <td><input type="number" placeholder="K"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addEmployedRow()">+ Add another employed member</button>
+    </div>
+
+    <div class="card">
+      <div class="fieldset-label">Table 2 — Unemployed Members (18+ with trade/tertiary qualification)</div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Qualification</th>
+              <th>Institution</th>
+              <th>Year Grad.</th>
+              <th>Comments</th>
+            </tr>
+          </thead>
+          <tbody id="unemployed-body">
+            <tr>
+              <td><input type="text" placeholder="Name"></td>
+              <td><input type="text" placeholder="Qualification"></td>
+              <td><input type="text" placeholder="School/Uni"></td>
+              <td><input type="text" placeholder="Year"></td>
+              <td><input type="text" placeholder="Comments"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addUnemployedRow()">+ Add another unemployed member</button>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label class="required">Does the household own or run a formal business?</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="has-business" value="yes"> <span>Yes — continue to Sections C, D &amp; E</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="has-business" value="no"> <span>No — go to Section F</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="has-business" value="informal"> <span>Informal sector only — go to Sections C(8) &amp; G</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION C: BUSINESS BACKGROUND -->
+  <div class="section" id="sec-2">
+    <div class="section-title">C. Business Background</div>
+    <div class="section-subtitle">Details about the business activities and registration.</div>
+
+    <div class="card">
+      <div class="fieldset-label">Business Activities (tick all that apply)</div>
+      <p style="font-size:12px;color:#888;margin-bottom:10px;">Commerce &amp; Services</p>
+      <div class="checklist-grid">
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Trade store"> <span>Trade store</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Wholesale"> <span>Wholesale</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Fast food"> <span>Fast food outlet</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="2nd hand clothing"> <span>2nd hand clothing</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Liquor shop"> <span>Liquor/Bottle shop</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Bakery"> <span>Bakery</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Service station"> <span>Service station</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="PMV/Transport"> <span>PMV/Transport/Taxi</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Pest Control"> <span>Pest Control</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Professional services"> <span>Professional/Consulting</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Tailoring"> <span>Tailoring</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Coffin Making"> <span>Coffin Making</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Mechanical Workshop"> <span>Mechanical Workshop</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Contracting"> <span>Contracting services</span></label>
+      </div>
+
+      <p style="font-size:12px;color:#888;margin: 12px 0 8px;">Agriculture (DPI)</p>
+      <div class="checklist-grid">
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Cocoa buying"> <span>Cocoa Buying/Dealer</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Livestock/Poultry"> <span>Livestock/Poultry/Cattle</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Fresh produce"> <span>Fresh produce</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Cocoa/coconut nursery"> <span>Cocoa/Coconut nursery</span></label>
+      </div>
+
+      <p style="font-size:12px;color:#888;margin: 12px 0 8px;">Tourism</p>
+      <div class="checklist-grid">
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Arts and craft"> <span>Arts &amp; Craft</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Guest house"> <span>Guest house</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Restaurant"> <span>Restaurant</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Tour operator"> <span>Tour operator</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Homestay"> <span>Homestay</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Bird watching"> <span>Bird watching</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Sport tourism"> <span>Sport tourism</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Hiking"> <span>Hiking</span></label>
+      </div>
+
+      <p style="font-size:12px;color:#888;margin: 12px 0 8px;">Natural Resources (NRMD)</p>
+      <div class="checklist-grid">
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Nursery"> <span>Nursery</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Sawmilling"> <span>Sawmilling</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Downstream (eaglewood)"> <span>Mini downstream</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Furniture"> <span>Furniture</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Logging"> <span>Logging</span></label>
+      </div>
+
+      <p style="font-size:12px;color:#888;margin: 12px 0 8px;">Fisheries</p>
+      <div class="checklist-grid">
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Coastal fishing"> <span>Coastal fishing</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Sea cucumber"> <span>Sea cucumber dealer</span></label>
+        <label class="check-tile"><input type="checkbox" name="biz-act" value="Fish farming"> <span>Inland fish farming</span></label>
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <label>Other business activity (specify)</label>
+        <input type="text" id="biz-other" placeholder="Describe other activity">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label class="required">Name of Business</label>
+        <input type="text" id="biz-name" placeholder="Business name">
+      </div>
+      <div class="field">
+        <label>Date Business Commenced</label>
+        <input type="date" id="biz-start">
+      </div>
+      <div class="field">
+        <label class="required">Business Owner</label>
+        <input type="text" id="biz-owner" placeholder="Full name (if foreign, refer IPA form)">
+      </div>
+      <div class="field">
+        <label>Other Business Location</label>
+        <input type="text" id="biz-other-loc" placeholder="Where? (if applicable)">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>IPA Registration?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="ipa" value="yes"> <span>Yes</span></label>
+          <label class="radio-option"><input type="radio" name="ipa" value="no"> <span>No</span></label>
+        </div>
+      </div>
+      <div id="ipa-details" style="display:none">
+        <div class="fieldset-label" style="margin-top:12px;">IPA Registration Details</div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>Business Form</th><th>Date Reg'd</th><th>Reg. No.</th><th>Expiry</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-size:13px;padding:6px;">Company</td>
+                <td><input type="date"></td><td><input type="text" placeholder="No."></td><td><input type="date"></td>
+              </tr>
+              <tr>
+                <td style="font-size:13px;padding:6px;">Business Name</td>
+                <td><input type="date"></td><td><input type="text" placeholder="No."></td><td><input type="date"></td>
+              </tr>
+              <tr>
+                <td style="font-size:13px;padding:6px;">Business Group</td>
+                <td><input type="date"></td><td><input type="text" placeholder="No."></td><td><input type="date"></td>
+              </tr>
+              <tr>
+                <td style="font-size:13px;padding:6px;">Association</td>
+                <td><input type="date"></td><td><input type="text" placeholder="No."></td><td><input type="date"></td>
+              </tr>
+              <tr>
+                <td style="font-size:13px;padding:6px;">Co-operative</td>
+                <td><input type="date"></td><td><input type="text" placeholder="No."></td><td><input type="date"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="fieldset-label">Licences Held</div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Licence Type</th><th>Held?</th><th>Receipt No.</th><th>Expiry</th></tr></thead>
+          <tbody>
+            <tr><td style="font-size:13px;padding:6px;">Trading Licence</td><td><select style="min-width:60px"><option value="">-</option><option>Yes</option><option>No</option></select></td><td><input type="text" placeholder="No."></td><td><input type="date"></td></tr>
+            <tr><td style="font-size:13px;padding:6px;">Liquor</td><td><select style="min-width:60px"><option value="">-</option><option>Yes</option><option>No</option></select></td><td><input type="text" placeholder="No."></td><td><input type="date"></td></tr>
+            <tr><td style="font-size:13px;padding:6px;">Cocoa Dealers</td><td><select style="min-width:60px"><option value="">-</option><option>Yes</option><option>No</option></select></td><td><input type="text" placeholder="No."></td><td><input type="date"></td></tr>
+            <tr><td style="font-size:13px;padding:6px;">Frozen Goods</td><td><select style="min-width:60px"><option value="">-</option><option>Yes</option><option>No</option></select></td><td><input type="text" placeholder="No."></td><td><input type="date"></td></tr>
+            <tr><td style="font-size:13px;padding:6px;">Second Hand</td><td><select style="min-width:60px"><option value="">-</option><option>Yes</option><option>No</option></select></td><td><input type="text" placeholder="No."></td><td><input type="date"></td></tr>
+            <tr><td style="font-size:13px;padding:6px;">Inflammable Liquids</td><td><select style="min-width:60px"><option value="">-</option><option>Yes</option><option>No</option></select></td><td><input type="text" placeholder="No."></td><td><input type="date"></td></tr>
+            <tr><td style="font-size:13px;padding:6px;">Dangerous Goods</td><td><select style="min-width:60px"><option value="">-</option><option>Yes</option><option>No</option></select></td><td><input type="text" placeholder="No."></td><td><input type="date"></td></tr>
+            <tr><td style="font-size:13px;padding:6px;">Paddlers Licence</td><td><select style="min-width:60px"><option value="">-</option><option>Yes</option><option>No</option></select></td><td><input type="text" placeholder="No."></td><td><input type="date"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label class="required">Can the business access a Business Loan?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="has-loan" value="yes"> <span>Yes</span></label>
+          <label class="radio-option"><input type="radio" name="has-loan" value="no"> <span>No</span></label>
+        </div>
+      </div>
+      <div id="loan-yes" style="display:none">
+        <div class="fieldset-label" style="margin-top:12px;">Loan Details</div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Bank / Institution</th><th>Loan Amount (K)</th><th>Date of Loan</th><th>Repayment on schedule?</th><th>Comments</th></tr></thead>
+            <tbody id="loan-table-body">
+              <tr>
+                <td><input type="text" placeholder="Bank name"></td>
+                <td><input type="number" placeholder="K"></td>
+                <td><input type="date"></td>
+                <td><select><option value="">-</option><option>Yes</option><option>No</option></select></td>
+                <td><input type="text" placeholder="Comments"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="add-row-btn" onclick="addLoanRow()">+ Add another loan</button>
+      </div>
+      <div id="loan-no" style="display:none; margin-top:12px;">
+        <label>Reasons unable to access business loans</label>
+        <textarea id="loan-reason" rows="3" placeholder="Explain reasons here…" style="margin-top:5px"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION D: BUSINESS DEVELOPMENT ASSISTANCE -->
+  <div class="section" id="sec-3">
+    <div class="section-title">D. Business Development Assistance</div>
+    <div class="section-subtitle">Training attended and assistance required.</div>
+
+    <div class="card">
+      <div class="fieldset-label">Training Workshops Attended</div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Type of Training</th><th>Attended?</th><th>Facilitator</th></tr></thead>
+          <tbody>
+            <tr><td style="font-size:13px;padding:6px;">Start Your Business (SYB)</td><td><select style="min-width:60px"><option value="">-</option><option>Yes</option><option>No</option></select></td><td><input type="text" placeholder="Name"></td></tr>
+            <tr><td style="font-size:13px;padding:6px;">Improve Your Business (IYB)</td><td><select style="min-width:60px"><option value="">-</option><option>Yes</option><option>No</option></select></td><td><input type="text" placeholder="Name"></td></tr>
+            <tr><td style="font-size:13px;padding:6px;">Business Awareness</td><td><select style="min-width:60px"><option value="">-</option><option>Yes</option><option>No</option></select></td><td><input type="text" placeholder="Name"></td></tr>
+            <tr><td style="font-size:13px;padding:6px;">Financial Literacy</td><td><select style="min-width:60px"><option value="">-</option><option>Yes</option><option>No</option></select></td><td><input type="text" placeholder="Name"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="fieldset-label">Training Required</div>
+      <div class="check-group">
+        <label class="check-option"><input type="checkbox" name="train-need" value="SIYB"> <span>SIYB</span></label>
+        <label class="check-option"><input type="checkbox" name="train-need" value="Bookkeeping"> <span>Bookkeeping</span></label>
+        <label class="check-option"><input type="checkbox" name="train-need" value="Cost/Pricing & Financial Planning"> <span>Cost/Pricing &amp; Financial Planning</span></label>
+        <label class="check-option"><input type="checkbox" name="train-need" value="Cash flows/Budgeting"> <span>Cash flows/Budgeting</span></label>
+        <label class="check-option"><input type="checkbox" name="train-need" value="Financial Literacy"> <span>Financial Literacy Training</span></label>
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label>Other training needed</label>
+        <input type="text" id="train-other" placeholder="Specify other training">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="fieldset-label">Assistance Required</div>
+      <div class="check-group">
+        <label class="check-option"><input type="checkbox" name="assist" value="General Business Advice"> <span>General Business Advice</span></label>
+        <label class="check-option"><input type="checkbox" name="assist" value="Bookkeeping & Business Records"> <span>Bookkeeping &amp; Business Records</span></label>
+        <label class="check-option"><input type="checkbox" name="assist" value="Costing/Pricing & Financial Planning"> <span>Costing/Pricing &amp; Financial Planning</span></label>
+        <label class="check-option"><input type="checkbox" name="assist" value="Cash flows"> <span>Cash flows</span></label>
+        <label class="check-option"><input type="checkbox" name="assist" value="IPA Registration/Statutory Returns"> <span>IPA Registration/Statutory Returns</span></label>
+        <label class="check-option"><input type="checkbox" name="assist" value="IRC Statutory Returns"> <span>IRC Statutory Returns</span></label>
+        <label class="check-option"><input type="checkbox" name="assist" value="Financial Statement"> <span>Financial Statement</span></label>
+        <label class="check-option"><input type="checkbox" name="assist" value="Business Plan/Loan Proposals"> <span>Business Plan/Loan Proposals</span></label>
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label>Other assistance needed</label>
+        <input type="text" id="assist-other" placeholder="Specify other assistance">
+      </div>
+      <div class="field">
+        <label>Comments</label>
+        <textarea rows="2" placeholder="Any additional comments…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION E: ECONOMIC OUTPUT -->
+  <div class="section" id="sec-4">
+    <div class="section-title">E. Economic Output Development</div>
+    <div class="section-subtitle">Employment figures and investment details.</div>
+
+    <div class="card">
+      <div class="fieldset-label">Employment</div>
+      <div class="field">
+        <label>Number of Casual employees</label>
+        <div style="display:flex;gap:8px">
+          <input type="number" id="cas-count" placeholder="No." style="flex:1">
+          <input type="number" id="cas-years" placeholder="Years employed" style="flex:1">
+        </div>
+      </div>
+      <div class="field">
+        <label>Number of Permanent employees</label>
+        <div style="display:flex;gap:8px">
+          <input type="number" id="perm-count" placeholder="No." style="flex:1">
+          <input type="number" id="perm-years" placeholder="Years employed" style="flex:1">
+        </div>
+      </div>
+      <div class="field">
+        <label>Fortnightly wages (Kina)</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="font-size:13px;color:#555;white-space:nowrap">Casual: K</span>
+          <input type="number" id="cas-wage" placeholder="0" style="flex:1">
+          <span style="font-size:13px;color:#555;white-space:nowrap">Perm: K</span>
+          <input type="number" id="perm-wage" placeholder="0" style="flex:1">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="fieldset-label">Monthly Turnover</div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="turnover" value="<60k"> <span>Less than K60,000</span></label>
+        <label class="radio-option"><input type="radio" name="turnover" value="60k-250k"> <span>K60,001 – K250,000</span></label>
+        <label class="radio-option"><input type="radio" name="turnover" value="250k-5m"> <span>K250,000 – K5,000,000</span></label>
+        <label class="radio-option"><input type="radio" name="turnover" value=">5m"> <span>Over K5,000,000</span></label>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label>Exact amount (K)</label>
+        <input type="number" id="turnover-amount" placeholder="Amount in Kina">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="fieldset-label">Monthly Expenses</div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="expenses" value="<5k"> <span>Less than K5,000</span></label>
+        <label class="radio-option"><input type="radio" name="expenses" value="5k-250k"> <span>K5,001 – K250,000</span></label>
+        <label class="radio-option"><input type="radio" name="expenses" value="250k-500k"> <span>K250,001 – K500,000</span></label>
+        <label class="radio-option"><input type="radio" name="expenses" value=">500k"> <span>Over K500,001</span></label>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label>Exact amount (K)</label>
+        <input type="number" id="expenses-amount" placeholder="Amount in Kina">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>Initial Capital (K)</label>
+        <input type="number" id="init-capital" placeholder="Starting capital">
+      </div>
+      <div class="field">
+        <label>Value of Assets to Date (K)</label>
+        <input type="number" id="asset-value" placeholder="Current asset value">
+      </div>
+      <div class="field">
+        <label>Other Investments (K)</label>
+        <div style="display:flex;gap:8px">
+          <input type="number" id="other-invest" placeholder="K" style="flex:1">
+          <input type="text" id="other-invest-spec" placeholder="Specify" style="flex:2">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION F: CASH CROPS -->
+  <div class="section" id="sec-5">
+    <div class="section-title">F. Cash Crops</div>
+    <div class="section-subtitle">Indicate cash crops cultivated by the household.</div>
+
+    <div class="card">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>Cash Crop</th><th>No. of Blocks</th><th>No. of Trees</th></tr>
+          </thead>
+          <tbody>
+            <tr><td style="font-size:14px;padding:8px;">Cocoa</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td></tr>
+            <tr><td style="font-size:14px;padding:8px;">Coconut</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td></tr>
+            <tr><td style="font-size:14px;padding:8px;">Balsa</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td></tr>
+            <tr><td style="font-size:14px;padding:8px;">Coffee</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td></tr>
+            <tr><td style="font-size:14px;padding:8px;">Vanilla</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label>Other crops (specify)</label>
+        <input type="text" id="crop-other" placeholder="e.g. Betelnut, etc.">
+      </div>
+      <div class="field">
+        <label>Comments</label>
+        <textarea rows="2" id="crop-comments" placeholder="Additional comments about cash crops…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION G: INFORMAL BUSINESS SECTOR -->
+  <div class="section" id="sec-6">
+    <div class="section-title">G. Informal Business Sector</div>
+    <div class="section-subtitle">List any informal business activities operated by household members.</div>
+
+    <div class="card">
+      <div class="table-scroll">
+        <table class="data-table" id="informal-table">
+          <thead>
+            <tr><th>Owner Name</th><th>Business Activity</th><th>Year Est.</th><th>Monthly Turnover (K)</th></tr>
+          </thead>
+          <tbody id="informal-body">
+            <tr>
+              <td><input type="text" placeholder="Name"></td>
+              <td><input type="text" placeholder="Activity"></td>
+              <td><input type="text" placeholder="Year"></td>
+              <td><input type="number" placeholder="K"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addInformalRow()">+ Add another informal business</button>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>Comments</label>
+        <textarea rows="3" id="informal-comments" placeholder="Any other comments about informal sector activities…"></textarea>
+      </div>
+    </div>
+
+    <div class="card" style="background:#EAF0F8;border-color:#B5D4F4;">
+      <p style="font-size:14px;color:#185FA5;font-weight:500;margin-bottom:4px;">Ready to submit?</p>
+      <p style="font-size:13px;color:#378ADD;line-height:1.5;">Review all sections before submitting. Your data will be saved locally on this device.</p>
+    </div>
+  </div>
+
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">&#10003;</div>
+    <h2>Survey Submitted!</h2>
+    <p>The data for this household has been recorded.</p>
+    <div id="submit-status" style="margin-bottom:1.25rem;font-size:14px;line-height:1.6;"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;width:100%;">
+      <button class="btn btn-primary" onclick="exportPDF()">&#8203;&#11015; Export as PDF</button>
+      <button class="btn btn-outline" onclick="copyData()">Copy Raw Data</button>
+      <button class="btn btn-outline" onclick="startNew()">Start New Survey</button>
+    </div>
+    <div class="data-preview" id="data-preview" style="display:none"></div>
+  </div>
+
+</div>
+
+<div class="nav-footer" id="nav-footer">
+  <button class="btn btn-outline" id="btn-back" onclick="navigate(-1)">← Back</button>
+  <button class="btn btn-primary" id="btn-next" onclick="navigate(1)">Next →</button>
+</div>
+
+</div> <!-- end #app-shell -->
+
+<script>
+// Supabase client — initialised dynamically from localStorage
+let db = null;
+
+function initSupabase(url, key) {
+  if (!url || !key) return;
+  try {
+    const { createClient } = supabase;
+    db = createClient(url, key);
+  } catch(e) {
+    console.warn('Supabase init failed', e);
+  }
+}
+
+// ── Setup screen logic ─────────────────────────────────────────────
+
+function showSetup(prefill) {
+  const saved = loadCreds();
+  if (prefill !== false && saved.url) {
+    document.getElementById('setup-url').value = saved.url;
+    document.getElementById('url-saved-badge').style.display = 'inline-flex';
+  }
+  if (prefill !== false && saved.key) {
+    document.getElementById('setup-key').value = saved.key;
+    document.getElementById('key-saved-badge').style.display = 'inline-flex';
+  }
+  if (saved.surveyor) document.getElementById('setup-surveyor').value = saved.surveyor;
+  document.getElementById('setup-screen').style.display = 'block';
+  document.getElementById('app-shell').style.display = 'none';
+}
+
+function hideSetup() {
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'block';
+}
+
+function loadCreds() {
+  try {
+    return JSON.parse(localStorage.getItem('enb_config') || '{}');
+  } catch(e) { return {}; }
+}
+
+function saveCreds(url, key, surveyor) {
+  localStorage.setItem('enb_config', JSON.stringify({ url, key, surveyor }));
+}
+
+async function saveSetup() {
+  const url      = document.getElementById('setup-url').value.trim();
+  const key      = document.getElementById('setup-key').value.trim();
+  const surveyor = document.getElementById('setup-surveyor').value.trim();
+  const errEl    = document.getElementById('setup-error');
+  errEl.style.display = 'none';
+
+  if (!url || !key) {
+    errEl.textContent = 'Please enter both your Project URL and Anon Key.';
+    errEl.style.display = 'block';
+    return;
+  }
+  if (!url.startsWith('https://') || !url.includes('.supabase.co')) {
+    errEl.textContent = 'Project URL should look like https://xxxx.supabase.co';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = event.target;
+  btn.textContent = 'Connecting…';
+  btn.disabled = true;
+
+  // Test connection
+  try {
+    const { createClient } = supabase;
+    const testDb = createClient(url, key);
+    const { error } = await testDb.from('msme_surveys').select('id').limit(1);
+    if (error && error.code !== 'PGRST116') throw error;
+  } catch(e) {
+    errEl.innerHTML = '<strong>Could not connect.</strong> Double-check your URL and key, and make sure the <code>msme_surveys</code> table exists.<br><small style="color:#993C1D">' + (e.message || e) + '</small>';
+    errEl.style.display = 'block';
+    btn.textContent = 'Save & Continue';
+    btn.disabled = false;
+    return;
+  }
+
+  saveCreds(url, key, surveyor);
+  initSupabase(url, key);
+  btn.textContent = 'Save & Continue';
+  btn.disabled = false;
+  hideSetup();
+}
+
+function skipSetup() {
+  const url = document.getElementById('setup-url').value.trim();
+  const key = document.getElementById('setup-key').value.trim();
+  const surveyor = document.getElementById('setup-surveyor').value.trim();
+  if (url && key) saveCreds(url, key, surveyor);
+  hideSetup();
+}
+
+// Add a small settings cog to the header so users can re-open setup any time
+function addSettingsLink() {
+  const hdr = document.querySelector('.header-top');
+  if (!hdr) return;
+  const btn = document.createElement('button');
+  btn.title = 'Edit credentials';
+  btn.style.cssText = 'margin-left:auto;background:rgba(255,255,255,0.15);border:none;border-radius:8px;padding:6px 8px;cursor:pointer;color:white;font-size:18px;line-height:1;flex-shrink:0';
+  btn.innerHTML = '&#9881;';
+  btn.onclick = showSetup;
+  hdr.appendChild(btn);
+}
+
+// Boot
+(function boot() {
+  addSettingsLink();
+  const creds = loadCreds();
+  if (creds.url && creds.key) {
+    initSupabase(creds.url, creds.key);
+    hideSetup();
+  } else {
+    showSetup(false);
+  }
+})();
+
+const sections = [
+  { id: 'sec-0', label: 'A. Location', tab: 'A. Location' },
+  { id: 'sec-1', label: 'B. Employment & Education', tab: 'B. Employment' },
+  { id: 'sec-2', label: 'C. Business Background', tab: 'C. Business' },
+  { id: 'sec-3', label: 'D. Business Development', tab: 'D. Development' },
+  { id: 'sec-4', label: 'E. Economic Output', tab: 'E. Output' },
+  { id: 'sec-5', label: 'F. Cash Crops', tab: 'F. Cash Crops' },
+  { id: 'sec-6', label: 'G. Informal Sector', tab: 'G. Informal' },
+];
+
+let current = 0;
+
+function goToSection(idx) {
+  document.getElementById(sections[current].id).classList.remove('active');
+  current = idx;
+  document.getElementById(sections[current].id).classList.add('active');
+  updateUI();
+  window.scrollTo(0, 0);
+}
+
+function navigate(dir) {
+  if (dir === 1 && current === sections.length - 1) {
+    submitSurvey();
+    return;
+  }
+  const next = Math.max(0, Math.min(sections.length - 1, current + dir));
+  goToSection(next);
+}
+
+function updateUI() {
+  const pct = ((current + 1) / sections.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('section-label').textContent = sections[current].label;
+  document.getElementById('section-count').textContent = (current + 1) + ' of ' + sections.length;
+
+  const tabs = document.querySelectorAll('.tab-btn');
+  tabs.forEach((t, i) => {
+    t.classList.remove('active');
+    if (i === current) t.classList.add('active');
+    else if (i < current) t.classList.add('done');
+    else t.classList.remove('done');
+  });
+
+  const backBtn = document.getElementById('btn-back');
+  const nextBtn = document.getElementById('btn-next');
+  backBtn.style.display = current === 0 ? 'none' : 'block';
+  nextBtn.textContent = current === sections.length - 1 ? 'Submit Survey ✓' : 'Next →';
+  if (current === sections.length - 1) {
+    nextBtn.className = 'btn btn-success';
+  } else {
+    nextBtn.className = 'btn btn-primary';
+  }
+}
+
+function addRow(tbodyId, cols) {
+  const tbody = document.getElementById(tbodyId);
+  const tr = document.createElement('tr');
+  cols.forEach(c => {
+    const td = document.createElement('td');
+    const el = document.createElement('input');
+    el.type = c.type || 'text';
+    el.placeholder = c.placeholder || '';
+    td.appendChild(el);
+    tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+}
+
+function addEmployedRow() {
+  addRow('employed-body', [
+    {placeholder:'Name'},{placeholder:'Qualification'},{placeholder:'Institution'},
+    {placeholder:'Year'},{placeholder:'Employer'},{type:'number',placeholder:'K'}
+  ]);
+}
+
+function addUnemployedRow() {
+  addRow('unemployed-body', [
+    {placeholder:'Name'},{placeholder:'Qualification'},{placeholder:'Institution'},
+    {placeholder:'Year'},{placeholder:'Comments'}
+  ]);
+}
+
+function addInformalRow() {
+  addRow('informal-body', [
+    {placeholder:'Name'},{placeholder:'Activity'},{placeholder:'Year'},{type:'number',placeholder:'K'}
+  ]);
+}
+
+function addLoanRow() {
+  const tbody = document.getElementById('loan-table-body');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" placeholder="Bank name"></td>
+    <td><input type="number" placeholder="K"></td>
+    <td><input type="date"></td>
+    <td><select><option value="">-</option><option>Yes</option><option>No</option></select></td>
+    <td><input type="text" placeholder="Comments"></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function updateEmployedRows() {
+  const count = parseInt(document.getElementById('employed-count').value) || 0;
+  const tbody = document.getElementById('employed-body');
+  const current = tbody.querySelectorAll('tr').length;
+  for (let i = current; i < count; i++) addEmployedRow();
+}
+
+document.querySelectorAll('input[name="ipa"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.getElementById('ipa-details').style.display = r.value === 'yes' ? 'block' : 'none';
+  });
+});
+
+document.querySelectorAll('input[name="has-loan"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.getElementById('loan-yes').style.display = r.value === 'yes' ? 'block' : 'none';
+    document.getElementById('loan-no').style.display = r.value === 'no' ? 'block' : 'none';
+  });
+});
+
+function getTableRows(tbodyId) {
+  const rows = [];
+  document.getElementById(tbodyId).querySelectorAll('tr').forEach(tr => {
+    const inputs = tr.querySelectorAll('input, select');
+    const row = {};
+    let hasValue = false;
+    inputs.forEach((el, i) => { if (el.value) { row['col_' + i] = el.value; hasValue = true; } });
+    if (hasValue) rows.push(row);
+  });
+  return rows;
+}
+
+function collectData() {
+  return {
+    submitted_at: new Date().toISOString(),
+    // A: Location
+    district:         document.getElementById('district').value,
+    llg:              document.getElementById('llg').value,
+    village:          document.getElementById('village').value,
+    ward:             document.getElementById('ward').value,
+    household_no:     document.getElementById('hh-number').value,
+    date_collected:   document.getElementById('collect-date').value,
+    contact_name:     document.getElementById('contact-name').value,
+    contact_mobile:   document.getElementById('contact-mobile').value,
+    postal_address:   document.getElementById('postal').value,
+    // B: Employment
+    employed_count:   document.getElementById('employed-count').value || null,
+    has_business:     document.querySelector('input[name="has-business"]:checked')?.value || null,
+    employed_members: JSON.stringify(getTableRows('employed-body')),
+    unemployed_members: JSON.stringify(getTableRows('unemployed-body')),
+    // C: Business
+    business_activities: JSON.stringify([...document.querySelectorAll('input[name="biz-act"]:checked')].map(c => c.value)),
+    business_activity_other: document.getElementById('biz-other').value,
+    business_name:    document.getElementById('biz-name').value,
+    business_start:   document.getElementById('biz-start').value || null,
+    business_owner:   document.getElementById('biz-owner').value,
+    other_location:   document.getElementById('biz-other-loc').value,
+    ipa_registered:   document.querySelector('input[name="ipa"]:checked')?.value || null,
+    has_loan:         document.querySelector('input[name="has-loan"]:checked')?.value || null,
+    loan_reason:      document.getElementById('loan-reason').value,
+    // D: Development
+    training_needed:  JSON.stringify([...document.querySelectorAll('input[name="train-need"]:checked')].map(c => c.value)),
+    training_other:   document.getElementById('train-other').value,
+    assistance_needed: JSON.stringify([...document.querySelectorAll('input[name="assist"]:checked')].map(c => c.value)),
+    assistance_other: document.getElementById('assist-other').value,
+    // E: Economic output
+    casual_count:     document.getElementById('cas-count').value || null,
+    casual_years:     document.getElementById('cas-years').value || null,
+    permanent_count:  document.getElementById('perm-count').value || null,
+    permanent_years:  document.getElementById('perm-years').value || null,
+    casual_wage:      document.getElementById('cas-wage').value || null,
+    permanent_wage:   document.getElementById('perm-wage').value || null,
+    turnover_band:    document.querySelector('input[name="turnover"]:checked')?.value || null,
+    turnover_amount:  document.getElementById('turnover-amount').value || null,
+    expenses_band:    document.querySelector('input[name="expenses"]:checked')?.value || null,
+    expenses_amount:  document.getElementById('expenses-amount').value || null,
+    initial_capital:  document.getElementById('init-capital').value || null,
+    asset_value:      document.getElementById('asset-value').value || null,
+    other_investment: document.getElementById('other-invest').value || null,
+    other_investment_desc: document.getElementById('other-invest-spec').value,
+    // F: Cash crops
+    cash_crop_other:  document.getElementById('crop-other').value,
+    crop_comments:    document.getElementById('crop-comments').value,
+    // G: Informal
+    informal_businesses: JSON.stringify(getTableRows('informal-body')),
+    informal_comments: document.getElementById('informal-comments').value,
+  };
+}
+
+async function submitSurvey() {
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.textContent = 'Saving…';
+  nextBtn.disabled = true;
+
+  const data = collectData();
+
+  // Add surveyor name if set
+  const creds = loadCreds();
+  if (creds.surveyor) data.surveyor = creds.surveyor;
+
+  // Save to Supabase
+  let supabaseOk = false;
+  let supabaseError = null;
+  if (db) {
+    try {
+      const { error } = await db.from('msme_surveys').insert([data]);
+      if (error) throw error;
+      supabaseOk = true;
+    } catch (err) {
+      supabaseError = err.message || String(err);
+    }
+  } else {
+    supabaseError = 'No Supabase credentials configured. Open ⚙ settings to add them.';
+  }
+
+  // Always save locally as fallback
+  localStorage.setItem('msme_survey_' + Date.now(), JSON.stringify(data));
+
+  const preview = document.getElementById('data-preview');
+  const statusEl = document.getElementById('submit-status');
+
+  if (supabaseOk) {
+    statusEl.innerHTML = '<span style="color:#0F6E56;font-weight:600">&#10003; Saved to Supabase successfully</span>';
+  } else {
+    statusEl.innerHTML = `<span style="color:#D85A30;font-weight:600">&#9888; Supabase error — saved locally only</span><br><small style="color:#888">${supabaseError}</small>`;
+  }
+
+  preview.textContent = JSON.stringify(data, null, 2);
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('success-screen').style.display = 'block';
+  document.getElementById('nav-footer').style.display = 'none';
+  document.getElementById('tab-bar').style.display = 'none';
+  window.scrollTo(0, 0);
+}
+
+function copyData() {
+  const text = document.getElementById('data-preview').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy Raw Data', 2000);
+  });
+}
+
+function startNew() {
+  location.reload();
+}
+
+function val(id) {
+  const el = document.getElementById(id);
+  return el ? (el.value || '—') : '—';
+}
+
+function checked(name) {
+  return [...document.querySelectorAll('input[name="' + name + '"]:checked')].map(c => c.value).join(', ') || '—';
+}
+
+function checkedList(name) {
+  const vals = [...document.querySelectorAll('input[name="' + name + '"]:checked')].map(c => c.value);
+  return vals.length ? vals.map(v => '<li>' + v + '</li>').join('') : '<li>None selected</li>';
+}
+
+function tableHTML(tbodyId, headers) {
+  const rows = [];
+  document.getElementById(tbodyId).querySelectorAll('tr').forEach(tr => {
+    const cells = [...tr.querySelectorAll('input, select')].map(el => el.value || '');
+    if (cells.some(c => c)) rows.push(cells);
+  });
+  if (!rows.length) return '<p style="color:#888;font-size:12px;">No entries</p>';
+  let html = '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:6px"><thead><tr>';
+  headers.forEach(h => html += '<th style="background:#1B4B8A;color:white;padding:5px 7px;text-align:left;font-weight:500">' + h + '</th>');
+  html += '</tr></thead><tbody>';
+  rows.forEach(r => {
+    html += '<tr>';
+    r.forEach(c => html += '<td style="padding:5px 7px;border-bottom:1px solid #eee">' + (c || '—') + '</td>');
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  return html;
+}
+
+function section(title, content) {
+  return '<div style="margin-bottom:18px;page-break-inside:avoid">' +
+    '<div style="background:#1B4B8A;color:white;padding:6px 10px;font-size:13px;font-weight:600;border-radius:4px 4px 0 0">' + title + '</div>' +
+    '<div style="border:1px solid #d0d0d0;border-top:none;padding:10px 12px;border-radius:0 0 4px 4px">' + content + '</div>' +
+    '</div>';
+}
+
+function row2(label, value) {
+  return '<div style="display:flex;gap:8px;margin-bottom:6px;font-size:13px">' +
+    '<span style="color:#555;min-width:160px;flex-shrink:0">' + label + '</span>' +
+    '<span style="font-weight:500;color:#111">' + value + '</span>' +
+    '</div>';
+}
+
+function exportPDF() {
+  const d = val;
+  const win = window.open('', '_blank');
+  const html = `<!DOCTYPE html><html><head>
+<meta charset="UTF-8">
+<title>MSME Survey - ${d('contact-name')} - ${d('collect-date')}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; color: #111; background: white; padding: 20px; font-size: 13px; }
+  h1 { font-size: 16px; color: #1B4B8A; margin-bottom: 2px; }
+  .subtitle { font-size: 12px; color: #555; margin-bottom: 16px; }
+  .meta { display: flex; gap: 20px; font-size: 12px; color: #555; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #1B4B8A; }
+  ul { padding-left: 16px; font-size: 12px; }
+  li { margin-bottom: 2px; }
+  @media print {
+    body { padding: 10px; }
+    @page { margin: 15mm; }
+  }
+</style>
+</head><body>
+<h1>East New Britain Province — Economic &amp; MSME Survey</h1>
+<p class="subtitle">Division of Commerce &amp; Industry</p>
+<div class="meta">
+  <span>Household: <strong>${d('hh-number')}</strong></span>
+  <span>Date: <strong>${d('collect-date')}</strong></span>
+  <span>Contact: <strong>${d('contact-name')}</strong></span>
+</div>
+
+${section('A. Location', [
+  row2('District', d('district')),
+  row2('LLG', d('llg')),
+  row2('Village', d('village')),
+  row2('Ward', d('ward')),
+  row2('Household No.', d('hh-number')),
+  row2('Date Collected', d('collect-date')),
+  row2('Contact Person', d('contact-name')),
+  row2('Mobile', d('contact-mobile')),
+  row2('Postal Address', d('postal')),
+].join(''))}
+
+${section('B. Employment &amp; Education', [
+  row2('Formally employed members', d('employed-count')),
+  row2('Has formal business?', checked('has-business')),
+  '<div style="margin-top:10px;font-size:12px;font-weight:600;color:#444;margin-bottom:4px">Employed Family Members</div>',
+  tableHTML('employed-body', ['Name','Qualification','Institution','Year Grad.','Employer','Gross Monthly (K)']),
+  '<div style="margin-top:10px;font-size:12px;font-weight:600;color:#444;margin-bottom:4px">Unemployed Members (18+ qualified)</div>',
+  tableHTML('unemployed-body', ['Name','Qualification','Institution','Year Grad.','Comments']),
+].join(''))}
+
+${section('C. Business Background', [
+  row2('Business Name', d('biz-name')),
+  row2('Business Owner', d('biz-owner')),
+  row2('Date Commenced', d('biz-start')),
+  row2('Other Location', d('biz-other-loc')),
+  row2('IPA Registered?', checked('ipa')),
+  row2('Business Loan?', checked('has-loan')),
+  d('loan-reason') !== '—' ? row2('Loan reason', d('loan-reason')) : '',
+  '<div style="margin-top:8px;font-size:12px;font-weight:600;color:#444;margin-bottom:4px">Business Activities</div>',
+  '<ul>' + checkedList('biz-act') + '</ul>',
+].join(''))}
+
+${section('D. Business Development Assistance', [
+  '<div style="font-size:12px;font-weight:600;color:#444;margin-bottom:4px">Training Required</div>',
+  '<ul>' + checkedList('train-need') + '</ul>',
+  d('train-other') !== '—' ? row2('Other training', d('train-other')) : '',
+  '<div style="margin-top:8px;font-size:12px;font-weight:600;color:#444;margin-bottom:4px">Assistance Required</div>',
+  '<ul>' + checkedList('assist') + '</ul>',
+].join(''))}
+
+${section('E. Economic Output', [
+  row2('Casual employees', d('cas-count') + (d('cas-years') !== '—' ? ' ('+d('cas-years')+' yrs)' : '')),
+  row2('Permanent employees', d('perm-count') + (d('perm-years') !== '—' ? ' ('+d('perm-years')+' yrs)' : '')),
+  row2('Fortnightly wages — Casual', 'K ' + d('cas-wage')),
+  row2('Fortnightly wages — Permanent', 'K ' + d('perm-wage')),
+  row2('Monthly Turnover (band)', checked('turnover')),
+  row2('Monthly Turnover (amount)', d('turnover-amount') !== '—' ? 'K ' + d('turnover-amount') : '—'),
+  row2('Monthly Expenses (band)', checked('expenses')),
+  row2('Monthly Expenses (amount)', d('expenses-amount') !== '—' ? 'K ' + d('expenses-amount') : '—'),
+  row2('Initial Capital', d('init-capital') !== '—' ? 'K ' + d('init-capital') : '—'),
+  row2('Asset Value to Date', d('asset-value') !== '—' ? 'K ' + d('asset-value') : '—'),
+].join(''))}
+
+${section('F. Cash Crops', [
+  '<div style="font-size:12px;color:#555;margin-bottom:6px">Crops cultivated by household:</div>',
+  (()=>{
+    const crops = ['Cocoa','Coconut','Balsa','Coffee','Vanilla'];
+    const tbody = document.querySelector('#sec-5 tbody');
+    if (!tbody) return '<p style="color:#888">No data</p>';
+    const rows = [...tbody.querySelectorAll('tr')];
+    const entries = rows.map((tr, i) => {
+      const inputs = tr.querySelectorAll('input');
+      const blocks = inputs[0]?.value;
+      const trees = inputs[1]?.value;
+      return (blocks || trees) ? row2(crops[i] || 'Other', (blocks ? blocks + ' blocks' : '') + (blocks && trees ? ', ' : '') + (trees ? trees + ' trees' : '')) : '';
+    }).filter(Boolean);
+    return entries.length ? entries.join('') : '<p style="color:#888;font-size:12px">No crops recorded</p>';
+  })(),
+  d('crop-other') !== '—' ? row2('Other crops', d('crop-other')) : '',
+  d('crop-comments') !== '—' ? row2('Comments', d('crop-comments')) : '',
+].join(''))}
+
+${section('G. Informal Business Sector', [
+  tableHTML('informal-body', ['Owner Name','Business Activity','Year Est.','Monthly Turnover (K)']),
+  d('informal-comments') !== '—' ? '<div style="margin-top:8px">'+row2('Comments', d('informal-comments'))+'</div>' : '',
+].join(''))}
+
+<div style="margin-top:24px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#888;text-align:center">
+  ENB Division of Commerce &amp; Industry · Survey submitted ${new Date().toLocaleString()}
+</div>
+
+<script>window.onload = function() { window.print(); }<\/script>
+</body></html>`;
+
+  win.document.write(html);
+  win.document.close();
+}
+
+document.getElementById('btn-back').style.display = 'none';
+document.getElementById('collect-date').value = new Date().toISOString().split('T')[0];
+</script>
+
+</body>
+</html>
